@@ -26,7 +26,11 @@ The menu follows dishes publicly listed for Hotel Food Inn Kebabs. Prices are le
 
 ## Production
 
-Run `npm run build`, then deploy Flask and the `dist` folder together. Use Gunicorn on a Linux host, for example `gunicorn --bind 0.0.0.0:$PORT backend.app:app`, and configure all three environment variables in the host's secret settings.
+Vercel uses the Flask app in `backend/app.py` for `/api/*` requests and serves the Vite build from `public/`. The Vercel build configuration runs `npm ci`, builds the frontend, and copies the result into `public/`.
+
+In Vercel, set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_PASSWORD` as server-side environment variables for Production (and Preview if needed). Run [`backend/supabase_schema.sql`](backend/supabase_schema.sql) in Supabase before relying on menu, reservation, contact, or admin API routes. Never add the service role key to a `VITE_` variable.
+
+For a separate Linux backend host instead, run `npm run build` and start Flask with `gunicorn --bind 0.0.0.0:$PORT backend.app:app`; configure the same environment variables in that host's secret settings.
 
 ## Main files
 
