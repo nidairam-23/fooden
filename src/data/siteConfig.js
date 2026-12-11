@@ -6,22 +6,20 @@
 export const siteConfig = {
   name: "Hotel Food Inn",
   city: "Tumkur, Karnataka, India",
-  tagline: "Non-veg dining in Tumkur",
+  tagline: "Kebabs, biryani & more",
   heroText:
-    "Explore the sample menu, browse the gallery, or send a table enquiry. Confirmed dishes, prices, and restaurant details can be added here.",
+    "From smoky kebabs and flame-grilled chicken to fragrant biryani and mandi, find your next favourite at Hotel Food Inn Kebabs.",
 
   // Contact details (fill in once the owner confirms them)
-  phoneDisplay: "", // e.g. "+91 98765 43210"
-  phoneDial: "", // digits only with country code, e.g. "919876543210"
-  whatsappNumber: "", // digits only with country code. Leave empty to let the visitor pick a contact.
+  phoneDisplay: "+91 90607 70100",
+  phoneDial: "919060770100",
+  whatsappNumber: "919060770100",
   email: "",
-  address: "", // full street address
-  hours: [
-    // { days: "Mon to Sun", time: "11:00 AM to 11:00 PM" }
-  ],
+  address: "Near SIT College, Gangothri Road",
+  hours: [{ days: "Daily", time: "10:00 AM to 11:00 PM" }],
 
   // Google Maps embed. Replace with the restaurant's exact name + address once known.
-  mapQuery: "Tumkur, Karnataka",
+  mapQuery: "Hotel Food Inn Kebabs, Near SIT College, Gangothri Road, Tumkur",
 
   // Social links. Leave "" to hide an icon.
   social: {
@@ -40,6 +38,5 @@ export const navLinks = [
   { label: "Menu", href: "#menu" },
   { label: "Signature", href: "#signature" },
   { label: "Gallery", href: "#gallery" },
-  { label: "Reviews", href: "#reviews" },
   { label: "Find us", href: "#contact" },
 ];

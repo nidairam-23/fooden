@@ -1,29 +1,28 @@
 // ============================================================
-// PAGE CONTENT: text for the non-menu sections.
-// All of this is placeholder copy until Hotel Food Inn confirms real details.
+// PAGE CONTENT: non-menu copy based on public restaurant listings.
 // ============================================================
 export const aboutContent = {
-  title: "About Hotel Food Inn",
+  title: "Kebabs, biryani and more in Tumkur",
   paragraphs: [
-    "This is placeholder text. Replace it with Hotel Food Inn's real story: who started it, what the food is about and what guests should expect.",
-    "Keep it to two short paragraphs. Guests read this section quickly.",
+    "Hotel Food Inn Kebabs is listed near SIT College on Gangothri Road in Tumkur. Its menu brings together grilled kebabs, chicken and mutton dishes, biryani, mandi, seafood and shawarma.",
+    "Explore the menu, then call the restaurant to confirm today's availability and prices.",
   ],
   image: "dining-room.jpg", // illustrative stock photo; replace with Hotel Food Inn's own photo
 };
 
 export const highlights = [
-  { icon: "FaUtensils", title: "Dining experience", text: "Add a verified description of the restaurant's dining experience." },
-  { icon: "FaFire", title: "Kitchen specialities", text: "Add confirmed dishes or cooking styles from the owner." },
-  { icon: "FaGlassCheers", title: "Group occasions", text: "Describe group dining or celebrations if the restaurant offers them." },
-  { icon: "FaMotorcycle", title: "Ordering options", text: "Add verified dine-in, takeaway, or delivery details." },
+  { icon: "FaFire", title: "Kebabs & grills", text: "Tandoori chicken, tikka, seekh and grilled favourites." },
+  { icon: "FaUtensils", title: "Biryani & mandi", text: "Chicken, mutton, egg and mixed mandi selections." },
+  { icon: "FaGlassCheers", title: "Curries & mains", text: "Chicken, mutton, fish and other main-course options." },
+  { icon: "FaMotorcycle", title: "More to explore", text: "Shawarma, rice, noodles, breads and starters." },
 ];
 
 // Icons available: any name from react-icons/fa. Add it to ICONS in Highlights.jsx / WhyUs.jsx.
 export const whyChooseUs = [
-  { icon: "FaFire", title: "Your favourite dishes", text: "Add a confirmed reason guests choose Hotel Food Inn." },
-  { icon: "FaHeart", title: "A warm welcome", text: "Add a confirmed reason guests choose Hotel Food Inn." },
-  { icon: "FaClock", title: "Convenient visits", text: "Add a confirmed reason guests choose Hotel Food Inn." },
-  { icon: "FaUsers", title: "Made for sharing", text: "Add a confirmed reason guests choose Hotel Food Inn." },
+  { icon: "FaFire", title: "Kebabs & tandoor", text: "Choose from grilled chicken, tikka and kebab options." },
+  { icon: "FaHeart", title: "Biryani & mandi", text: "Find chicken, mutton and mixed rice dishes on the menu." },
+  { icon: "FaClock", title: "Curries & breads", text: "Pair chicken, mutton or seafood gravies with breads." },
+  { icon: "FaUsers", title: "Shawarma & more", text: "Round out your order with shawarma, rice or noodles." },
 ];
 
 // Gallery photos are illustrative stock images. Replace them with Hotel Food Inn photos before launch.
@@ -36,9 +35,5 @@ export const galleryItems = [
   { id: 6, caption: "Illustrative chicken curry with rice", image: "chicken-curry-rice.jpg" },
 ];
 
-// Sample reviews only. Replace with real, permitted customer reviews.
-export const testimonials = [
-  { id: 1, name: "Sample Guest", detail: "Sample review", text: "This is sample text showing where a real customer review will appear." },
-  { id: 2, name: "Sample Guest", detail: "Sample review", text: "Add the guest's own words here, with their permission." },
-  { id: 3, name: "Sample Guest", detail: "Sample review", text: "Three to five short reviews work best." },
-];
+// Add guest reviews here only after the restaurant has permission to publish them.
+export const testimonials = [];

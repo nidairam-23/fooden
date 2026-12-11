@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { menuItems } from "../data/menuData.js";
 import SectionHeading from "./SectionHeading.jsx";
 import MenuCard from "./MenuCard.jsx";
+import { useMenu } from "../context/MenuContext.jsx";
 
 export default function Menu() {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
+  const { items: menuItems, loading, error } = useMenu();
 
   // Categories come straight from menuData.js, so a new category needs no code change.
-  const categories = useMemo(() => ["All", ...new Set(menuItems.map((i) => i.category))], []);
+  const categories = useMemo(() => ["All", ...new Set(menuItems.map((i) => i.category))], [menuItems]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -18,12 +19,14 @@ export default function Menu() {
       const inSearch = !q || `${i.name} ${i.description} ${i.category}`.toLowerCase().includes(q);
       return inCat && inSearch;
     });
-  }, [category, query]);
+  }, [menuItems, category, query]);
 
   return (
     <section className="section section--ivory-dark" id="menu">
       <div className="container">
-        <SectionHeading title="Our menu" intro="Sample dishes and illustrative stock photos. Replace them with Hotel Food Inn's verified menu and photos before launch." />
+        <SectionHeading title="Kebabs, biryani & more" intro="A selection based on Hotel Food Inn Kebabs' publicly listed menu. Dish photos are illustrative; prices and availability may change, so please call to confirm." />
+
+        {loading && <p className="menu-status" role="status">Loading menu…</p>}
 
         <div className="menu-tools">
           <div className="chips" role="group" aria-label="Menu categories">
@@ -37,10 +40,12 @@ export default function Menu() {
           </label>
         </div>
 
+        {error && <p className="menu-status" role="status">Showing the locally saved menu. Live Supabase sync is unavailable.</p>}
+
         {visible.length ? (
           <div className="row g-4">
-            {visible.map((item) => (
-              <div className="col-md-6 col-lg-4" key={item.id}><MenuCard item={item} /></div>
+            {visible.map((item, index) => (
+              <div className="col-md-6 col-lg-4" key={item.id}><MenuCard item={item} index={index} /></div>
             ))}
           </div>
         ) : (

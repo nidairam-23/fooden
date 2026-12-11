@@ -18,6 +18,12 @@ import ScrollTop from "../components/ScrollTop.jsx";
 export default function Home() {
   return (
     <>
+      <div className="ambient-bg" aria-hidden="true">
+        <span className="ambient-bg__glow ambient-bg__glow--gold" />
+        <span className="ambient-bg__glow ambient-bg__glow--rose" />
+        <span className="ambient-bg__glow ambient-bg__glow--sage" />
+        <span className="ambient-bg__orbit" />
+      </div>
       <Navbar />
       <main>
         <Hero />

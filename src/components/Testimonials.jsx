@@ -2,6 +2,7 @@ import { testimonials } from "../data/content.js";
 import SectionHeading from "./SectionHeading.jsx";
 
 export default function Testimonials() {
+  if (!testimonials.length) return null;
   return (
     <section className="section section--ivory-dark" id="reviews">
       <div className="container">

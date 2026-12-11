@@ -7,7 +7,7 @@ export default function About() {
       <div className="container">
         <div className="row align-items-center gx-4 gy-5">
           <div className="col-lg-5 about__visual">
-            <ImageSlot file={aboutContent.image} alt="Illustrative restaurant interior, not Hotel Food Inn" label="About photo" className="about__img" />
+            <ImageSlot file={aboutContent.image} alt="Illustrative restaurant interior" label="About photo" className="about__img" />
             <span className="about__image-note">Illustrative interior photo</span>
           </div>
           <div className="col-lg-7">

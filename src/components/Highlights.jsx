@@ -6,9 +6,9 @@ export default function Highlights() {
     <section className="section section--green">
       <div className="container">
         <div className="experience-heading">
-          <p className="eyebrow">MADE FOR THE TABLE</p>
-          <h2>At Hotel Food Inn</h2>
-          <p>Replace these sample highlights with the restaurant's confirmed specialties and services.</p>
+          <p className="eyebrow">FROM THE MENU</p>
+          <h2>Good food for the table</h2>
+          <p>Browse the restaurant's listed range, from kebabs and grilled chicken to biryani, mandi and shawarma.</p>
         </div>
         <div className="row g-4">
           {highlights.map((h) => {

@@ -3,6 +3,7 @@ import { FaPhoneAlt, FaMapMarkerAlt, FaEnvelope, FaClock, FaWhatsapp } from "rea
 import { siteConfig } from "../data/siteConfig.js";
 import { validName, validPhone, validEmail, required } from "../utils/validation.js";
 import { whatsappLink } from "../utils/whatsapp.js";
+import { apiRequest } from "../utils/api.js";
 import SectionHeading from "./SectionHeading.jsx";
 import Field from "./Field.jsx";
 
@@ -13,9 +14,12 @@ export default function Contact() {
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sentDetails, setSentDetails] = useState(null);
+  const [serverError, setServerError] = useState("");
+  const [sending, setSending] = useState(false);
   const set = (k) => (e) => { setForm({ ...form, [k]: e.target.value }); setSent(false); };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const errs = {
       name: validName(form.name),
@@ -25,9 +29,18 @@ export default function Contact() {
     };
     setErrors(errs);
     if (Object.values(errs).some(Boolean)) return;
-    window.open(whatsappLink(`Message for ${siteConfig.name}\nName: ${form.name}\nPhone: ${form.phone}${form.email ? `\nEmail: ${form.email}` : ""}\n\n${form.message}`), "_blank", "noopener");
-    setSent(true);
-    setForm(empty);
+    setSending(true);
+    setServerError("");
+    try {
+      await apiRequest("/contact", { method: "POST", body: JSON.stringify(form) });
+      setSentDetails({ name: form.name, phone: form.phone });
+      setSent(true);
+      setForm(empty);
+    } catch (err) {
+      setServerError(err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -52,8 +65,9 @@ export default function Contact() {
                 <div className="col-12"><Field id="c-email" label="Email (optional)" error={errors.email}><input id="c-email" type="email" className="form-control" value={form.email} onChange={set("email")} autoComplete="email" aria-invalid={!!errors.email} /></Field></div>
                 <div className="col-12"><Field id="c-msg" label="Message" error={errors.message}><textarea id="c-msg" rows="4" className="form-control" value={form.message} onChange={set("message")} aria-invalid={!!errors.message} /></Field></div>
               </div>
-              <button type="submit" className="btn btn-gold btn-lg mt-4">Send message</button>
-              {sent && <p className="form-ok" role="status">WhatsApp opened with your message. Press send there to finish.</p>}
+              <button type="submit" className="btn btn-gold btn-lg mt-4" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
+              {serverError && <p className="field__error" role="alert">{serverError} Please try again or contact us on WhatsApp.</p>}
+              {sent && <div className="form-ok" role="status"><p>Your message has been saved for the restaurant to review.</p><a href={whatsappLink(`Message for ${siteConfig.name}\nName: ${sentDetails?.name || ""}\nPhone: ${sentDetails?.phone || ""}`)} target="_blank" rel="noreferrer"><FaWhatsapp /> Continue on WhatsApp</a></div>}
             </form>
           </div>
         </div>

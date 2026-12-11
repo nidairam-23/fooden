@@ -26,7 +26,7 @@ export default function Footer() {
               : <small>Social links will appear here once added in siteConfig.js</small>}
           </div>
         </div>
-        <p className="footer__copy">© {new Date().getFullYear()} {siteConfig.name}. Prototype website, content pending verification.</p>
+        <p className="footer__copy">? {new Date().getFullYear()} {siteConfig.name}. Menu availability and prices may change; please call to confirm.</p>
       </div>
     </footer>
   );

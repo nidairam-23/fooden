@@ -1,17 +1,18 @@
-import { menuItems } from "../data/menuData.js";
 import SectionHeading from "./SectionHeading.jsx";
 import ImageSlot from "./ImageSlot.jsx";
 import { whatsappLink } from "../utils/whatsapp.js";
 import { siteConfig } from "../data/siteConfig.js";
+import { useMenu } from "../context/MenuContext.jsx";
 
 // Shows every dish with signature: true in menuData.js
 export default function Signature() {
+  const { items: menuItems } = useMenu();
   const items = menuItems.filter((i) => i.signature);
   if (!items.length) return null;
   return (
     <section className="section" id="signature">
       <div className="container">
-        <SectionHeading title="Signature dishes" intro="Sample dishes for this prototype. Add Hotel Food Inn's verified signature dishes in menuData.js." />
+        <SectionHeading title="House specials" intro="A few featured picks from the restaurant's listed menu. Ask the team about today's availability." />
         <div className="row g-4">
           {items.map((i) => (
             <div className="col-md-4" key={i.id}>

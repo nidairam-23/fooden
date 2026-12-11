@@ -7,5 +7,6 @@ const files = import.meta.glob("../assets/images/*.{jpg,jpeg,png,webp,avif,svg}"
 
 export function getImage(fileName) {
   if (!fileName) return null;
+  if (/^https?:\/\//i.test(fileName)) return fileName;
   return files[`../assets/images/${fileName}`] || null;
 }
