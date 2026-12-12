@@ -1,10 +1,10 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import hmac
 import json
 import os
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
 
@@ -14,6 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SEED_MENU = DATA_DIR / "menu.json"
 DIST_DIR = ROOT / "dist"
+PUBLIC_DIR = ROOT / "public"
+IST = timezone(timedelta(hours=5, minutes=30))
+PLACEHOLDER_VALUES = {
+    "https://your-project-id.supabase.co",
+    "your-server-only-service-role-or-secret-key",
+    "replace-this-with-a-long-random-password",
+}
 
 
 def load_local_env() -> None:
@@ -36,13 +43,30 @@ def get_supabase():
         return client
     url = current_app.config["SUPABASE_URL"]
     key = current_app.config["SUPABASE_SERVICE_ROLE_KEY"]
-    if not url or not key:
-        raise RuntimeError("Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.")
+    if not url or not key or url in PLACEHOLDER_VALUES or key in PLACEHOLDER_VALUES:
+        raise RuntimeError(
+            "Supabase is not configured. Set real SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY values in .env or deployment environment variables."
+        )
+    if not url.startswith(("https://", "http://")):
+        raise RuntimeError("SUPABASE_URL must start with https:// or http://.")
     from supabase import create_client
 
     client = create_client(url, key)
     current_app.config["SUPABASE_CLIENT"] = client
     return client
+
+
+def classify_supabase_error(exc: Exception) -> str:
+    """Map Supabase/PostgREST errors to clear, secret-free diagnostic messages."""
+    detail = str(exc)
+    lower = detail.lower()
+    if "not configured" in lower or "supabase_url must start" in lower:
+        return detail
+    if any(token in lower for token in ("42p01", "pgrst205", "does not exist", "could not find the table")):
+        return "Supabase tables are missing. Run backend/supabase_schema.sql in the Supabase SQL Editor."
+    if any(token in lower for token in ("42501", "permission denied", "invalid api key", "unauthorized", "jwt", "401")):
+        return "Supabase rejected the API key. Ensure SUPABASE_SERVICE_ROLE_KEY is the server service_role/secret key, not the anon key."
+    return "Could not reach Supabase. Check SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and the backend logs."
 
 
 def db_required(handler):
@@ -53,11 +77,7 @@ def db_required(handler):
             return handler(*args, **kwargs)
         except Exception as exc:
             current_app.logger.exception("Supabase request failed")
-            if "not configured" in str(exc).lower():
-                message = str(exc)
-            else:
-                message = "Could not reach Supabase. Check the backend log and Supabase table setup."
-            return jsonify(error=message), 503
+            return jsonify(error=classify_supabase_error(exc)), 503
 
     return wrapped
 
@@ -66,8 +86,8 @@ def admin_required(handler):
     @wraps(handler)
     def wrapped(*args, **kwargs):
         expected = current_app.config["ADMIN_PASSWORD"]
-        if not expected:
-            return jsonify(error="Admin is disabled. Set ADMIN_PASSWORD in .env and restart the backend."), 503
+        if not expected or expected in PLACEHOLDER_VALUES:
+            return jsonify(error="Admin is disabled. Set ADMIN_PASSWORD in .env or deployment environment variables."), 503
         auth = request.headers.get("Authorization", "")
         supplied = auth[7:] if auth.startswith("Bearer ") else ""
         if not supplied or not hmac.compare_digest(supplied, expected):
@@ -140,14 +160,17 @@ def menu_payload(payload: dict):
 
 
 def menu_rows():
+    """Return menu items from Supabase, seeding or upgrading placeholder-only tables from menu.json."""
     db = get_supabase()
     rows = db.table("menu_items").select("*").order("id").execute().data or []
-    if not rows:
+    only_samples = bool(rows) and all(bool(row.get("sample")) for row in rows)
+    if not rows or only_samples:
         seed = json.loads(SEED_MENU.read_text(encoding="utf-8")) if SEED_MENU.is_file() else []
         if seed:
-            for item in seed:
-                item.pop("id", None)
-            db.table("menu_items").insert(seed).execute()
+            if only_samples:
+                db.table("menu_items").delete().eq("sample", True).execute()
+            seed_rows = [{k: v for k, v in item.items() if k != "id"} for item in seed]
+            db.table("menu_items").insert(seed_rows).execute()
             rows = db.table("menu_items").select("*").order("id").execute().data or []
     return rows
 
@@ -155,24 +178,62 @@ def menu_rows():
 def create_app() -> Flask:
     load_local_env()
     app = Flask(__name__, static_folder=str(DIST_DIR / "assets"), static_url_path="/assets")
+    cors_origins = {
+        origin.strip().rstrip("/")
+        for origin in os.environ.get("CORS_ORIGIN", "").split(",")
+        if origin.strip()
+    }
     app.config.update(
-        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", ""),
-        SUPABASE_URL=os.environ.get("SUPABASE_URL", ""),
-        SUPABASE_SERVICE_ROLE_KEY=os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""),
+        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", "").strip(),
+        SUPABASE_URL=os.environ.get("SUPABASE_URL", "").strip().rstrip("/"),
+        SUPABASE_SERVICE_ROLE_KEY=os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip(),
+        CORS_ORIGINS=cors_origins,
         MAX_CONTENT_LENGTH=32 * 1024,
     )
+
+    @app.before_request
+    def handle_cors_preflight():
+        if request.method == "OPTIONS" and request.path.startswith("/api/"):
+            return ("", 204)
 
     @app.after_request
     def security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        origin = request.headers.get("Origin", "").rstrip("/")
+        allowed = current_app.config.get("CORS_ORIGINS", set())
+        if origin and request.path.startswith("/api/") and ("*" in allowed or origin in allowed):
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            response.headers.setdefault("Vary", "Origin")
         return response
 
     @app.get("/api/health")
     def health():
-        configured = bool(app.config["SUPABASE_URL"] and app.config["SUPABASE_SERVICE_ROLE_KEY"])
-        return jsonify(status="ok", service="Hotel Food Inn API", database="supabase" if configured else "not_configured")
+        url = app.config["SUPABASE_URL"]
+        key = app.config["SUPABASE_SERVICE_ROLE_KEY"]
+        configured = bool(url and key and url not in PLACEHOLDER_VALUES and key not in PLACEHOLDER_VALUES)
+        admin_pw = app.config["ADMIN_PASSWORD"]
+        admin_configured = bool(admin_pw and admin_pw not in PLACEHOLDER_VALUES)
+        payload = {
+            "status": "ok",
+            "service": "Hotel Food Inn API",
+            "database": "supabase" if configured else "not_configured",
+            "admin_configured": admin_configured,
+        }
+        if request.args.get("check") == "db":
+            try:
+                get_supabase().table("menu_items").select("id").limit(1).execute()
+                payload["database_reachable"] = True
+            except Exception as exc:
+                current_app.logger.exception("Health DB check failed")
+                payload["status"] = "error"
+                payload["database_reachable"] = False
+                payload["error"] = classify_supabase_error(exc)
+                return jsonify(payload), 503
+        return jsonify(payload)
 
     @app.get("/api/menu")
     @db_required
@@ -192,7 +253,7 @@ def create_app() -> Flask:
         requested_date = payload.get("date", "")
         try:
             requested_date_value = date.fromisoformat(requested_date)
-            if requested_date_value < date.today():
+            if requested_date_value < datetime.now(IST).date():
                 raise ValueError
         except (TypeError, ValueError):
             return jsonify(error="Choose today or a later date."), 400
@@ -295,11 +356,12 @@ def create_app() -> Flask:
     def serve_frontend(path: str):
         if path.startswith("api/"):
             return jsonify(error="API endpoint not found."), 404
-        if DIST_DIR.is_dir():
-            requested = DIST_DIR / path
-            if path and requested.is_file() and DIST_DIR in requested.resolve().parents:
-                return send_from_directory(DIST_DIR, path)
-            return send_from_directory(DIST_DIR, "index.html")
+        for build_dir in (DIST_DIR, PUBLIC_DIR):
+            if (build_dir / "index.html").is_file():
+                requested = build_dir / path
+                if path and requested.is_file() and build_dir.resolve() in requested.resolve().parents:
+                    return send_from_directory(build_dir, path)
+                return send_from_directory(build_dir, "index.html")
         return jsonify(message="Frontend build not found. Run npm run build, or use the Vite dev server on port 5173."), 404
 
     return app

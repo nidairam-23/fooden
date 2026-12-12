@@ -16,6 +16,9 @@ export default function Footer() {
           <div>
             <div className="brand">{siteConfig.name}</div>
             <p>{siteConfig.city}</p>
+            {siteConfig.phoneDial && (
+              <p><a href={`tel:+${siteConfig.phoneDial}`}>{siteConfig.phoneDisplay || `+${siteConfig.phoneDial}`}</a></p>
+            )}
           </div>
           <nav aria-label="Footer">
             {navLinks.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
@@ -26,7 +29,7 @@ export default function Footer() {
               : <small>Social links will appear here once added in siteConfig.js</small>}
           </div>
         </div>
-        <p className="footer__copy">? {new Date().getFullYear()} {siteConfig.name}. Menu availability and prices may change; please call to confirm.</p>
+        <p className="footer__copy">&copy; {new Date().getFullYear()} {siteConfig.name}. Menu availability and prices may change; please call to confirm.</p>
       </div>
     </footer>
   );

@@ -26,11 +26,11 @@ The menu follows dishes publicly listed for Hotel Food Inn Kebabs. Prices are le
 
 ## Production
 
-Vercel uses the Flask app in `backend/app.py` for `/api/*` requests and serves the Vite build from `public/`. The Vercel build configuration runs `npm ci`, builds the frontend, and copies the result into `public/`.
+Vercel serves the Vite build from `dist/` (configured in `vercel.json`) and routes `/api/*` requests to the Flask serverless function in `api/index.py` (`backend/app.py`). Make sure Vercel's **Root Directory** is left blank (pointing to the repository root).
 
-In Vercel, set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_PASSWORD` as server-side environment variables for Production (and Preview if needed). Run [`backend/supabase_schema.sql`](backend/supabase_schema.sql) in Supabase before relying on menu, reservation, contact, or admin API routes. Never add the service role key to a `VITE_` variable.
+In Vercel (**Project Settings -> Environment Variables**), set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_PASSWORD` as server-side environment variables for Production (and Preview if needed). Run [`backend/supabase_schema.sql`](backend/supabase_schema.sql) in the Supabase SQL Editor before using menu, reservation, contact, or admin API routes. Never add the service role key to a `VITE_` variable. After deploying, visit `/api/health?check=db` to verify the Supabase connection.
 
-For a separate Linux backend host instead, run `npm run build` and start Flask with `gunicorn --bind 0.0.0.0:$PORT backend.app:app`; configure the same environment variables in that host's secret settings.
+For a separate Linux backend host instead, run `npm run build` and start Flask with `gunicorn --bind 0.0.0.0:$PORT backend.app:app`; configure the same environment variables in that host's secret settings (and set `CORS_ORIGIN` plus frontend `VITE_API_URL` if hosting the frontend on a different domain).
 
 ## Main files
 
