@@ -1,4 +1,4 @@
-﻿-- Hotel Food Inn Supabase schema
+-- Hotel Food Inn Supabase schema
 -- Run this in Supabase Dashboard > SQL Editor. Keep service_role/secret keys on the Flask server only.
 
 create table if not exists public.menu_items (
